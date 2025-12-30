@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="Main.controller.ReportsController"
+      style="-fx-padding: 15;">
+
+    <HBox spacing="10">
+        <Button fx:id="buttonSessionsPerClient" text="Sessions per client"/>
+        <Button fx:id="buttonMoreThanN" text="Clients with > N sessions"/>
+        <TextField fx:id="nField" promptText="N"/>
+        <Button fx:id="buttonNoSessions" text="Clients with no sessions"/>
+        <Button fx:id="buttonLatestSession" text="Latest session per client"/>
+        <Button fx:id="buttonAverage" text="Average sessions per client"/>
+    </HBox>
+
+    <ListView fx:id="reportList"/>
+
+</VBox>

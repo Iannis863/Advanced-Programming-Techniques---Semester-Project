@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="Main.controller.SessionsController"
+      style="-fx-padding: 15;">
+
+    <HBox spacing="10">
+        <TextField fx:id="filterClientIdField" promptText="Filter by Client ID"/>
+        <DatePicker fx:id="filterStartDate" promptText="Start date"/>
+        <DatePicker fx:id="filterEndDate" promptText="End date"/>
+    </HBox>
+
+    <TableView fx:id="sessionsTable">
+        <columns>
+            <TableColumn fx:id="columnId" text="ID"/>
+            <TableColumn fx:id="columnClientId" text="Client ID"/>
+            <TableColumn fx:id="columnDateTime" text="Date and Time"/>
+            <TableColumn fx:id="columnDescription" text="Description"/>
+        </columns>
+    </TableView>
+
+    <HBox spacing="10">
+        <TextField fx:id="idField" promptText="ID"/>
+        <TextField fx:id="clientIdField" promptText="Client ID"/>
+        <DatePicker fx:id="datePicker"/>
+        <TextField fx:id="timeField" promptText="HH:MM"/>
+        <TextField fx:id="descriptionField" promptText="Description"/>
+    </HBox>
+
+    <HBox spacing="10">
+        <Button fx:id="buttonAdd" text="Add"/>
+        <Button fx:id="buttonUpdate" text="Update"/>
+        <Button fx:id="buttonDelete" text="Delete"/>
+    </HBox>
+
+</VBox>
