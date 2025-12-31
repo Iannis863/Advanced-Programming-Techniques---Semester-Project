@@ -1,5 +1,6 @@
 package Test.service;
 
+import Main.service.UndoService;
 import Main.domain.Client;
 import Main.domain.Session;
 import Main.repository.ClientRepository;
@@ -11,6 +12,7 @@ import Main.validation.Validator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -20,7 +22,8 @@ public class ClientServiceTest {
     private final IRepository<Integer, Client> repository = new ClientRepository();
     private final IRepository<Integer, Session> sessionRepository = new SessionRepository();
     private final Validator<Client> validator = new ClientValidator();
-    private final ClientService clientService = new ClientService(repository, sessionRepository, validator);
+    private final UndoService undoService = new UndoService();
+    private final ClientService clientService = new ClientService(repository, sessionRepository, validator, undoService);
 
     @BeforeEach
     public void setUp() {
@@ -87,7 +90,34 @@ public class ClientServiceTest {
 
     @Test
     void addValidates() {
-        ClientService clientService = new ClientService(new ClientRepository(), new SessionRepository(), new ClientValidator());
+        ClientService clientService = new ClientService(new ClientRepository(), new SessionRepository(), new ClientValidator(), new UndoService());
         assertThrows(RuntimeException.class, () -> clientService.add(new Client(1, " ", "bad", "", true)));
+    }
+
+    @Test
+    void undoRedoCascadeDeleteTest() {
+        // Add a session for client 1
+        Session session = new Session(10, 1, LocalDateTime.now(), "Test session");
+        sessionRepository.add(session);
+        
+        assertEquals(1, sessionRepository.findAll().stream().filter(s -> s.getClientId() == 1).count());
+        
+        // Delete client 1
+        clientService.delete(1);
+        
+        assertFalse(repository.findById(1).isPresent());
+        assertEquals(0, sessionRepository.findAll().stream().filter(s -> s.getClientId() == 1).count());
+        
+        // Undo
+        clientService.undo();
+        
+        assertTrue(repository.findById(1).isPresent());
+        assertEquals(1, sessionRepository.findAll().stream().filter(s -> s.getClientId() == 1).count());
+        
+        // Redo
+        clientService.redo();
+        
+        assertFalse(repository.findById(1).isPresent());
+        assertEquals(0, sessionRepository.findAll().stream().filter(s -> s.getClientId() == 1).count());
     }
 }

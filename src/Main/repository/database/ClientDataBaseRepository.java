@@ -29,7 +29,7 @@ public class ClientDataBaseRepository implements IRepository<Integer, Client> {
         try (Connection connection = openConnection(); Statement statement = connection.createStatement()) {
             statement.executeUpdate(
                 "CREATE TABLE IF NOT EXISTS Clients (" +
-                "  id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "  id INTEGER PRIMARY KEY," +
                 "  name TEXT NOT NULL," +
                 "  email TEXT NOT NULL," +
                 "  phone TEXT NOT NULL," +
@@ -89,11 +89,16 @@ public class ClientDataBaseRepository implements IRepository<Integer, Client> {
 
     @Override
     public void add(Client client) {
-        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement("INSERT INTO Clients (name, email, phone, hasGymMembership) VALUES (?, ?, ?, ?)")) {
-            statement.setString(1, client.getName());
-            statement.setString(2, client.getEmail());
-            statement.setString(3, client.getPhone());
-            statement.setBoolean(4, client.hasGymMembership());
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement("INSERT INTO Clients (id, name, email, phone, hasGymMembership) VALUES (?, ?, ?, ?, ?)")) {
+            if (client.getId() != null) {
+                statement.setInt(1, client.getId());
+            } else {
+                statement.setNull(1, Types.INTEGER);
+            }
+            statement.setString(2, client.getName());
+            statement.setString(3, client.getEmail());
+            statement.setString(4, client.getPhone());
+            statement.setBoolean(5, client.hasGymMembership());
             statement.executeUpdate();
         } catch (Exception e) {
             throw new RepositoryException("Error adding client", e);
@@ -106,8 +111,8 @@ public class ClientDataBaseRepository implements IRepository<Integer, Client> {
             statement.setString(1, client.getName());
             statement.setString(2, client.getEmail());
             statement.setString(3, client.getPhone());
-            statement.setInt(4, client.getId());
-            statement.setBoolean(5, client.hasGymMembership());
+            statement.setBoolean(4, client.hasGymMembership());
+            statement.setInt(5, client.getId());
             statement.executeUpdate();
         } catch (Exception e) {
             throw new RepositoryException("Error updating client", e);
@@ -127,7 +132,7 @@ public class ClientDataBaseRepository implements IRepository<Integer, Client> {
             }
             return clientToDelete;
         } catch (Exception e) {
-            throw new RepositoryException("Error deleting session", e);
+            throw new RepositoryException("Error deleting client", e);
         }
     }
 

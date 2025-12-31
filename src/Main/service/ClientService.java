@@ -1,5 +1,6 @@
 package Main.service;
 
+import Main.action.*;
 import Main.domain.Client;
 import Main.domain.Session;
 import Main.filter.AbstractFilter;
@@ -16,12 +17,14 @@ public class ClientService implements IService<Client>{
     private final IRepository<Integer, Session> sessionRepository;
     private final FilteredRepository<Integer, Client> filteredRepository;
     private final Validator<Client> validator;
+    private final UndoService undoService;
 
-    public ClientService(IRepository<Integer, Client> repository, IRepository<Integer, Session> sessionRepository, Validator<Client> validator) {
+    public ClientService(IRepository<Integer, Client> repository, IRepository<Integer, Session> sessionRepository, Validator<Client> validator, UndoService undoService) {
         this.clientRepository = repository;
         this.filteredRepository = new FilteredRepository<>(repository);
         this.sessionRepository = sessionRepository;
         this.validator = validator;
+        this.undoService = undoService;
     }
 
     public Collection<Client> getAll() {
@@ -34,22 +37,43 @@ public class ClientService implements IService<Client>{
 
     public void add(Client client) {
         validator.validate(client);
-        clientRepository.add(new Client(client.getId(), client.getName(), client.getEmail(), client.getPhone(), client.hasGymMembership()));
+        Action action = new AddAction<>(clientRepository, client);
+        undoService.executeAction(action);
     }
 
     public void update(Client client) {
         validator.validate(client);
-        clientRepository.update(new Client(client.getId(), client.getName(), client.getEmail(), client.getPhone(), client.hasGymMembership()));
+        Optional<Client> oldClient = clientRepository.findById(client.getId());
+        if (oldClient.isPresent()) {
+            Action action = new UpdateAction<>(clientRepository, oldClient.get(), client);
+            undoService.executeAction(action);
+        }
     }
 
     public Optional<Client> delete(int id) {
-        List<Session> sessions = new ArrayList<>(sessionRepository.findAll());
-        for (Session session : sessions) {
-            if (session.getClientId() != null && session.getClientId().equals(id)) {
-                sessionRepository.delete(session.getId());
+        Optional<Client> clientToDelete = clientRepository.findById(id);
+        if (clientToDelete.isPresent()) {
+            CompositeAction compositeAction = new CompositeAction();
+            List<Session> sessions = new ArrayList<>(sessionRepository.findAll());
+            List<Session> clientSessions = sessions.stream()
+                    .filter(session -> session.getClientId() != null && session.getClientId().equals(id))
+                    .toList();
+            for (Session session : clientSessions) {
+                compositeAction.addCommand(new DeleteAction<>(sessionRepository, session));
             }
+            compositeAction.addCommand(new DeleteAction<>(clientRepository, clientToDelete.get()));
+            undoService.executeAction(compositeAction);
+            return clientToDelete;
         }
-        return clientRepository.delete(id);
+        return Optional.empty();
+    }
+
+    public void undo() {
+        undoService.undo();
+    }
+
+    public void redo() {
+        undoService.redo();
     }
 
     public List<Client> filter(AbstractFilter<Client> filter) {

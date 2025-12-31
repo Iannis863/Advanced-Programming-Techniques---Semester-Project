@@ -1,5 +1,6 @@
 package Test.service;
 
+import Main.service.UndoService;
 import Main.domain.Client;
 import Main.domain.Session;
 import Main.repository.ClientRepository;
@@ -20,10 +21,11 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SessionServiceTest {
-    private final ClientService clientService = new ClientService(new ClientRepository(), new SessionRepository(), new ClientValidator());
+    private final UndoService undoService = new UndoService();
+    private final ClientService clientService = new ClientService(new ClientRepository(), new SessionRepository(), new ClientValidator(), undoService);
     private final IRepository<Integer, Session> repository = new SessionRepository();
     private final Validator<Session> validator = new SessionValidator(clientService);
-    private final SessionService sessionService = new SessionService(repository, validator);
+    private final SessionService sessionService = new SessionService(repository, validator, undoService);
 
     @BeforeEach
     public void setUp() {
@@ -94,7 +96,7 @@ public class SessionServiceTest {
 
     @Test
     void addValidates() {
-        SessionService sessionService = new SessionService(new SessionRepository(), new SessionValidator(clientService));
+        SessionService sessionService = new SessionService(new SessionRepository(), new SessionValidator(clientService), new UndoService());
         assertThrows(RuntimeException.class, () -> sessionService.add(new Session(10, 999, null, " ")));
     }
 }

@@ -1,7 +1,7 @@
 package Main.constants;
 
 public enum MainMenuConstants {
-    CLIENT(1), SESSION(2), REPORTS(3), EXIT(0);
+    CLIENT(1), SESSION(2), REPORTS(3), UNDO(4), REDO(5), EXIT(0);
 
     public final int value;
 

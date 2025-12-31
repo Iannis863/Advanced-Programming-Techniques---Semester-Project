@@ -1,5 +1,6 @@
 package Main.app;
 
+import Main.service.UndoService;
 import Main.controller.MainController;
 import Main.domain.Client;
 import Main.domain.Session;
@@ -32,11 +33,12 @@ public class MainApp extends Application {
 
     @Override
     public void init() {
+        UndoService undoService = new UndoService();
         RepositoryFactory factory = createFactory();
         IRepository<Integer, Client> clientRepository = factory.createClientRepository();
         IRepository<Integer, Session> sessionRepository = factory.createSessionRepository();
-        clientService = createClientService(clientRepository, sessionRepository);
-        sessionService = createSessionService(sessionRepository, clientService);
+        clientService = createClientService(clientRepository, sessionRepository, undoService);
+        sessionService = createSessionService(sessionRepository, clientService, undoService);
         reportService = new ReportService(clientService, sessionService);
         if (clientService.getAll().isEmpty()) populateClients(clientService);
         if (sessionService.getAll().isEmpty()) populateSessions(sessionService);
@@ -64,14 +66,14 @@ public class MainApp extends Application {
         return new RepositoryFactory(settings);
     }
 
-    private ClientService createClientService(IRepository<Integer, Client> clientIRepository, IRepository<Integer, Session> sessionIRepository){
+    private ClientService createClientService(IRepository<Integer, Client> clientIRepository, IRepository<Integer, Session> sessionIRepository, UndoService undoService){
         Validator<Client> clientValidator = new ClientValidator();
-        return new ClientService(clientIRepository, sessionIRepository, clientValidator);
+        return new ClientService(clientIRepository, sessionIRepository, clientValidator, undoService);
     }
 
-    private SessionService createSessionService(IRepository<Integer, Session> sessionIRepository, ClientService clientService){
+    private SessionService createSessionService(IRepository<Integer, Session> sessionIRepository, ClientService clientService, UndoService undoService){
         Validator<Session> sessionValidator = new SessionValidator(clientService);
-        return new SessionService(sessionIRepository, sessionValidator);
+        return new SessionService(sessionIRepository, sessionValidator, undoService);
     }
 
     private void populateClients(ClientService clientService){

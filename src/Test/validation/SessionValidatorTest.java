@@ -6,6 +6,7 @@ import Main.exceptions.ValidationException;
 import Main.repository.ClientRepository;
 import Main.repository.SessionRepository;
 import Main.service.ClientService;
+import Main.service.UndoService;
 import Main.validation.ClientValidator;
 import Main.validation.SessionValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,7 +21,7 @@ public class SessionValidatorTest {
 
     @BeforeEach
     void setup() {
-        ClientService clientService = new ClientService(new ClientRepository(), new SessionRepository(), new ClientValidator());
+        ClientService clientService = new ClientService(new ClientRepository(), new SessionRepository(), new ClientValidator(), new UndoService());
         clientService.add(new Client(1, "Alice", "alice@example.com", "111", true));
         validator = new SessionValidator(clientService);
     }

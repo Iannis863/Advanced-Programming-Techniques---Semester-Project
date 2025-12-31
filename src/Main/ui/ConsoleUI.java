@@ -55,6 +55,14 @@ public class ConsoleUI {
                     case REPORTS:
                         runReportsMenu(scanner);
                         break;
+                    case UNDO:
+                        clientService.undo();
+                        System.out.println("Undo performed.");
+                        break;
+                    case REDO:
+                        clientService.redo();
+                        System.out.println("Redo performed.");
+                        break;
                     case EXIT:
                         isRunning = false;
                         System.out.println("Exiting. Goodbye!");
@@ -80,6 +88,8 @@ public class ConsoleUI {
         System.out.println(CLIENT.value() + ". Clients");
         System.out.println(SESSION.value() + ". Sessions");
         System.out.println(REPORTS.value() + ". Reports");
+        System.out.println(UNDO.value() + ". Undo");
+        System.out.println(REDO.value() + ". Redo");
         System.out.println(MainMenuConstants.EXIT.value() + ". Exit");
     }
 

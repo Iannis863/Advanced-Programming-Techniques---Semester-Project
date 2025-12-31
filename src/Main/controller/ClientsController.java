@@ -19,7 +19,7 @@ public class ClientsController {
     @FXML private TextField idField, nameField, emailField, phoneField, gymField;
     @FXML private TextField filterNameField, filterDomainField;
 
-    @FXML private Button buttonAdd, buttonUpdate, buttonDelete;
+    @FXML private Button buttonAdd, buttonUpdate, buttonDelete, buttonUndo, buttonRedo;
 
     private ClientService clientService;
     private final ObservableList<Client> clients = FXCollections.observableArrayList();
@@ -53,9 +53,21 @@ public class ClientsController {
         buttonAdd.setOnAction(_ -> onAdd());
         buttonUpdate.setOnAction(_ -> onUpdate());
         buttonDelete.setOnAction(_ -> onDelete());
+        buttonUndo.setOnAction(_ -> onUndo());
+        buttonRedo.setOnAction(_ -> onRedo());
 
         filterNameField.textProperty().addListener((_, _, _) -> applyFilters());
         filterDomainField.textProperty().addListener((_, _, _) -> applyFilters());
+    }
+
+    private void onUndo() {
+        clientService.undo();
+        loadClients();
+    }
+
+    private void onRedo() {
+        clientService.redo();
+        loadClients();
     }
 
     private void loadClients() {

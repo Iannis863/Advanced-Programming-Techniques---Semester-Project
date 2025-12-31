@@ -30,6 +30,8 @@ public class ClientUI extends BorderPane {
     private final Button deleteButton = new Button("Delete");
     private final Button clearButton = new Button("Clear");
     private final Button threadsButton = new Button("Update with threads");
+    private final Button undoButton = new Button("Undo");
+    private final Button redoButton = new Button("Redo");
 
     public ClientUI(ClientService clientService) {
         this.clientService = clientService;
@@ -95,7 +97,7 @@ public class ClientUI extends BorderPane {
         form.add(new Label("Gym membership:"), 0, 4);
         form.add(gymField, 1, 4);
 
-        HBox buttons = new HBox(8, addButton, updateButton, deleteButton, clearButton);
+        HBox buttons = new HBox(8, addButton, updateButton, deleteButton, clearButton, undoButton, redoButton);
         buttons.setPadding(new Insets(8, 0, 0, 0));
         form.add(buttons, 0, 5, 2, 1);
 
@@ -139,6 +141,16 @@ public class ClientUI extends BorderPane {
             clientService.updateClients(10);
             loadData();
             showInfo("Done", "Updated using Threads");
+        });
+
+        undoButton.setOnAction(_ -> {
+            clientService.undo();
+            loadData();
+        });
+
+        redoButton.setOnAction(_ -> {
+            clientService.redo();
+            loadData();
         });
 
         nameField.setOnKeyPressed(event -> { if (event.getCode() == KeyCode.ENTER) onAdd(); });

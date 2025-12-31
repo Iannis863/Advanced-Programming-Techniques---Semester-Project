@@ -29,7 +29,7 @@ public class SessionsController {
     @FXML private DatePicker filterStartDate;
     @FXML private DatePicker filterEndDate;
 
-    @FXML private Button buttonAdd, buttonUpdate, buttonDelete;
+    @FXML private Button buttonAdd, buttonUpdate, buttonDelete, buttonUndo, buttonRedo;
 
     private SessionService sessionService;
     private final ObservableList<Session> sessions = FXCollections.observableArrayList();
@@ -62,10 +62,22 @@ public class SessionsController {
         buttonAdd.setOnAction(_ -> onAdd());
         buttonUpdate.setOnAction(_ -> onUpdate());
         buttonDelete.setOnAction(_ -> onDelete());
+        buttonUndo.setOnAction(_ -> onUndo());
+        buttonRedo.setOnAction(_ -> onRedo());
 
         filterClientIdField.textProperty().addListener((_, _, _) -> applyFilters());
         filterStartDate.valueProperty().addListener((_, _, _) -> applyFilters());
         filterEndDate.valueProperty().addListener((_, _, _) -> applyFilters());
+    }
+
+    private void onUndo() {
+        sessionService.undo();
+        loadSessions();
+    }
+
+    private void onRedo() {
+        sessionService.redo();
+        loadSessions();
     }
 
     private void loadSessions() {

@@ -91,10 +91,15 @@ public class SessionDataBaseRepository implements IRepository<Integer, Session> 
 
     @Override
     public void add(Session session) {
-        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement("INSERT INTO Sessions (clientId, dateTime, description) VALUES (?, ?, ?)")) {
-            statement.setInt(1, session.getClientId());
-            statement.setString(2, DATE_TIME_FORMATTER.format(session.getDateTime()));
-            statement.setString(3, session.getDescription());
+        try (Connection connection = openConnection(); PreparedStatement statement = connection.prepareStatement("INSERT INTO Sessions (id, clientId, dateTime, description) VALUES (?, ?, ?, ?)")) {
+            if (session.getId() != null) {
+                statement.setInt(1, session.getId());
+            } else {
+                statement.setNull(1, Types.INTEGER);
+            }
+            statement.setInt(2, session.getClientId());
+            statement.setString(3, DATE_TIME_FORMATTER.format(session.getDateTime()));
+            statement.setString(4, session.getDescription());
             statement.executeUpdate();
         } catch (Exception e) {
             throw new RepositoryException("Error adding session", e);

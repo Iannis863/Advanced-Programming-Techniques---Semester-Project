@@ -1,6 +1,5 @@
-package Main;
+package Main.ui;
 
-import Main.ui.ClientFXApp;
 import javafx.application.Application;
 
 public class Main {
